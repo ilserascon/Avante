@@ -323,7 +323,7 @@ class CotizacionController extends Controller
 
         $this->guardarProductosCotizacion($cotizacion, $productosGlobales);
 
-        return redirect()->route('admin.cotizaciones.index')->with('success', 'Cotización creada exitosamente.');
+        return redirect()->route('admin.cotizaciones.index')->with('success', 'CotizaciÃ³n creada exitosamente.');
     }
 
     public function show($id)
@@ -684,7 +684,7 @@ class CotizacionController extends Controller
 
         return redirect()
             ->route('admin.cotizaciones.index')
-            ->with('success', 'Cotización actualizada exitosamente.');
+            ->with('success', 'CotizaciÃ³n actualizada exitosamente.');
     }
 
     private function detalleTieneContenido(array $detalleBloque): bool
@@ -1096,11 +1096,11 @@ class CotizacionController extends Controller
         }
 
         if ($estatusNuevo === 'completada' && $estatusAnterior !== 'aceptada') {
-            return redirect()->back()->with('error', 'Solo se puede completar una cotización que esté aceptada.');
+            return redirect()->back()->with('error', 'Solo se puede completar una cotizaciÃ³n que estÃ© aceptada.');
         }
 
         if ($estatusNuevo === 'cancelada' && $estatusAnterior !== 'aceptada') {
-            return redirect()->back()->with('error', 'Solo se puede cancelar una cotización que esté aceptada.');
+            return redirect()->back()->with('error', 'Solo se puede cancelar una cotizaciÃ³n que estÃ© aceptada.');
         }
 
         $inventarioService = app(CotizacionInventarioService::class);
@@ -1150,7 +1150,7 @@ class CotizacionController extends Controller
         if ($detalles->isEmpty()) {
             return redirect()
                 ->route('admin.cotizaciones.show', $cotizacion->id)
-                ->with('error', 'Esta cotización no tiene cortinas ni tergales para la orden de taller.');
+                ->with('error', 'Esta cotizaciÃ³n no tiene cortinas ni tergales para la orden de taller.');
         }
 
         $bastonesPorDetalle = $this->bastonesPorDetalle($detalles);
@@ -1180,7 +1180,7 @@ class CotizacionController extends Controller
         if ($detalles->isEmpty()) {
             return redirect()
                 ->route('admin.cotizaciones.show', $cotizacion->id)
-                ->with('error', 'Esta cotización no tiene cortinas ni tergales para la orden de taller.');
+                ->with('error', 'Esta cotizaciÃ³n no tiene cortinas ni tergales para la orden de taller.');
         }
 
         $idsPermitidos = $detalles->pluck('id')->map(fn ($detalleId) => (int) $detalleId)->all();
@@ -1193,8 +1193,8 @@ class CotizacionController extends Controller
             'partidas.*.techo_muro' => 'nullable|in:Piso Techo,Muro',
             'partidas.*.confeccion' => 'nullable|string|max:255',
             'partidas.*.confeccion_tergal' => 'nullable|string|max:255',
-            'partidas.*.apertura' => 'nullable|in:Central,Izquierdo,Derecho,Jalón izquierdo,Jalón derecho,Híbrido',
-            'partidas.*.apertura_tergal' => 'nullable|in:Central,Izquierdo,Derecho,Jalón izquierdo,Jalón derecho,Híbrido',
+            'partidas.*.apertura' => 'nullable|in:Central,Izquierdo,Derecho,JalÃ³n izquierdo,JalÃ³n derecho,HÃ­brido',
+            'partidas.*.apertura_tergal' => 'nullable|in:Central,Izquierdo,Derecho,JalÃ³n izquierdo,JalÃ³n derecho,HÃ­brido',
             'partidas.*.espacio' => 'nullable|numeric|min:0',
             'partidas.*.espacio_tergal' => 'nullable|numeric|min:0',
             'partidas.*.corredera_id' => ['nullable', 'integer', Rule::in($idsCorrederas)],
@@ -1211,10 +1211,10 @@ class CotizacionController extends Controller
             'partidas.*.observacion_taller' => 'nullable|string|max:2000',
         ], [
             'partidas.required' => 'No hay partidas para guardar.',
-            'partidas.*.id.in' => 'Hay una partida que no pertenece a esta cotización.',
-            'numeric' => 'Las medidas deben ser números.',
+            'partidas.*.id.in' => 'Hay una partida que no pertenece a esta cotizaciÃ³n.',
+            'numeric' => 'Las medidas deben ser nÃºmeros.',
             'min' => 'Las medidas no pueden ser negativas.',
-            'in' => 'Hay una opción no válida en techo/muro o apertura.',
+            'in' => 'Hay una opciÃ³n no vÃ¡lida en techo/muro o apertura.',
             'max' => 'Hay un texto demasiado largo.',
         ]);
 
@@ -1294,7 +1294,7 @@ class CotizacionController extends Controller
         if ($detalles->isEmpty()) {
             return redirect()
                 ->route('admin.cotizaciones.show', $cotizacion->id)
-                ->with('error', 'Esta cotización no tiene cortinas ni tergales para la orden de taller.');
+                ->with('error', 'Esta cotizaciÃ³n no tiene cortinas ni tergales para la orden de taller.');
         }
 
         if ($cotizacion->orden_taller_fecha === null) {
@@ -1321,7 +1321,7 @@ class CotizacionController extends Controller
 
         return redirect()
             ->route('admin.cotizaciones.show', $cotizacion->id)
-            ->with('error', 'No se puede editar una cotización aceptada o completada.');
+            ->with('error', 'No se puede editar una cotizaciÃ³n aceptada o completada.');
     }
 
     private function tiposInsumoParaCotizacion()
@@ -1473,10 +1473,10 @@ class CotizacionController extends Controller
     private function mensajeExitoEstatus(string $estatus): string
     {
         return match ($estatus) {
-            'aceptada' => 'Cotización aceptada correctamente.',
-            'completada' => 'Cotización completada e inventario descontado correctamente.',
-            'rechazada' => 'Cotización rechazada correctamente.',
-            'cancelada' => 'Cotización cancelada correctamente.',
+            'aceptada' => 'CotizaciÃ³n aceptada correctamente.',
+            'completada' => 'CotizaciÃ³n completada e inventario descontado correctamente.',
+            'rechazada' => 'CotizaciÃ³n rechazada correctamente.',
+            'cancelada' => 'CotizaciÃ³n cancelada correctamente.',
             default => 'Estatus actualizado correctamente.',
         };
     }
@@ -1662,7 +1662,7 @@ class CotizacionController extends Controller
     private function redireccionSiOrdenTallerNoDisponible(Cotizacion $cotizacion)
     {
         if (!auth()->user()?->esAdministrador()) {
-            abort(403, 'No tienes permiso para acceder a esta sección.');
+            abort(403, 'No tienes permiso para acceder a esta secciÃ³n.');
         }
 
         if (in_array($cotizacion->estatus, ['aceptada', 'completada'], true)) {
@@ -1671,7 +1671,7 @@ class CotizacionController extends Controller
 
         return redirect()
             ->route('admin.cotizaciones.show', $cotizacion->id)
-            ->with('error', 'La orden de taller solo está disponible cuando la cotización está aceptada o completada.');
+            ->with('error', 'La orden de taller solo estÃ¡ disponible cuando la cotizaciÃ³n estÃ¡ aceptada o completada.');
     }
 
     private function bastonesPorDetalle($detalles): array
@@ -1822,7 +1822,7 @@ class CotizacionController extends Controller
         }
 
         $texto = mb_strtolower($texto);
-        $texto = str_replace(['á', 'é', 'í', 'ó', 'ú'], ['a', 'e', 'i', 'o', 'u'], $texto);
+        $texto = str_replace(['Ã¡', 'Ã©', 'Ã­', 'Ã³', 'Ãº'], ['a', 'e', 'i', 'o', 'u'], $texto);
 
         return preg_match('/\bpatol\b/u', $texto) === 1;
     }
@@ -1886,7 +1886,7 @@ class CotizacionController extends Controller
     private function normalizarApertura($apertura): ?string
     {
         $texto = mb_strtolower(trim((string) $apertura));
-        $texto = str_replace(['á', 'é', 'í', 'ó', 'ú'], ['a', 'e', 'i', 'o', 'u'], $texto);
+        $texto = str_replace(['Ã¡', 'Ã©', 'Ã­', 'Ã³', 'Ãº'], ['a', 'e', 'i', 'o', 'u'], $texto);
 
         if ($texto === 'central' || $texto === 'hibrido') {
             return 'central';
@@ -1913,7 +1913,7 @@ class CotizacionController extends Controller
         return $redondeado;
     }
 
-    /** Descuento de bastilla en cm, según el código del cortinero. */
+    /** Descuento de bastilla en cm, segÃºn el cÃ³digo del cortinero. */
     private const BASTILLA_CM = [
         'FLOSTRACKH' => ['cortina' => 5.5, 'tergal' => 5.0],
         'FLOSTRACK' => ['cortina' => 5.5, 'tergal' => 5.0],

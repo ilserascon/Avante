@@ -324,31 +324,140 @@
 
     foreach ($detalles as $detalle) {
         $costoCortina = $calcularCostoCortinaDetalle($detalle);
-        $precioBruto = $costoCortina * 2;
         $descuentoPct = (float) ($detalle->descuento ?? $cotizacion->descuento ?? 0);
-        $descuentoLinea = $descuentoPct > 0 ? $precioBruto * ($descuentoPct / 100) : 0;
-        $precioNeto = $precioBruto - $descuentoLinea;
 
-        $nombresTelas = [];
-        if ($detalle->lleva_cortina) {
-            $nombresTelas[] = $detalle->tela?->nombre ?? $detalle->descripcion_tela;
-        }
-        if ($detalle->lleva_tergal) {
-            $nombresTelas[] = $detalle->tergal?->nombre ?? $detalle->descripcion_tergal;
-        }
-        if ($detalle->lleva_forro) {
-            $nombresTelas[] = $detalle->forro?->nombre ?? $detalle->descripcion_forro;
-        }
+        $agregarLineaDetalle = function ($descripcion, $cantidad, $area, $tipo, $costo) use (&$lineas, $descuentoPct) {
+            $costo = (float) $costo;
+            if ($costo <= 0 && (float) $cantidad <= 0) {
+                return;
+            }
 
-        $lineas[] = [
-            'descripcion' => $detalle->descripcion ?: 'Cortina / Tergal / Forro',
-            'cantidad' => 1,
-            'area' => $fmtArea($detalle->area ?? ''),
-            'tipo' => implode(' / ', array_filter($nombresTelas)) ?: '-',
-            'descuento' => $descuentoPct > 0 ? number_format($descuentoPct, 2) . '%' : '-',
-            'precio_unitario' => $precioBruto,
-            'precio' => $precioNeto,
-        ];
+            $precioBruto = $costo * 2;
+            $descuentoLinea = $descuentoPct > 0 ? $precioBruto * ($descuentoPct / 100) : 0;
+
+            $lineas[] = [
+                'descripcion' => $descripcion ?: '-',
+                'cantidad' => $cantidad,
+                'area' => $area ?: '-',
+                'tipo' => $tipo,
+                'descuento' => $descuentoPct > 0 ? number_format($descuentoPct, 2) . '%' : '-',
+                'precio_unitario' => $precioBruto,
+                'precio' => $precioBruto - $descuentoLinea,
+            ];
+        };
+
+        $costoCortinaTela = (float) ($detalle->total_tela_final ?? 0) + (float) ($detalle->total_mano_obra_1 ?? 0);
+        $costoTergal = (float) ($detalle->total_tergal_final ?? 0) + (float) ($detalle->total_mano_obra_2 ?? 0);
+        $costoForro = (float) ($detalle->total_final_forro ?? 0);
+
+        $costoCortinero = (float) ($detalle->cortinero_cantidad ?? 0) * (float) ($detalle->cortinero_precio ?? 0);
+        $costoCortineroTergal = (float) ($detalle->cortinero_tergal_cantidad ?? 0) * (float) ($detalle->cortinero_tergal_precio ?? 0);
+        $costoMaterialesVarios = collect($detalle->materiales_varios ?? [])->sum(
+            fn ($fila) => (float) ($fila['subtotal'] ?? 0)
+        );
+
+        $costosSeparados = $costoCortinaTela + $costoTergal + $costoForro + $costoCortinero + $costoCortineroTergal + $costoMaterialesVarios;
+        $hayCostosGuardados = $costosSeparados > 0;
+
+        if (!$hayCostosGuardados) {
+            $precioBruto = $costoCortina * 2;
+            $descuentoLinea = $descuentoPct > 0 ? $precioBruto * ($descuentoPct / 100) : 0;
+            $nombresTelas = [];
+            if ($detalle->lleva_cortina) {
+                $nombresTelas[] = $detalle->tela?->nombre ?? $detalle->descripcion_tela;
+            }
+            if ($detalle->lleva_tergal) {
+                $nombresTelas[] = $detalle->tergal?->nombre ?? $detalle->descripcion_tergal;
+            }
+            if ($detalle->lleva_forro) {
+                $nombresTelas[] = $detalle->forro?->nombre ?? $detalle->descripcion_forro;
+            }
+
+            $lineas[] = [
+                'descripcion' => $detalle->descripcion ?: 'Cortina / Tergal / Forro',
+                'cantidad' => 1,
+                'area' => $fmtArea($detalle->area ?? ''),
+                'tipo' => implode(' / ', array_filter($nombresTelas)) ?: '-',
+                'descuento' => $descuentoPct > 0 ? number_format($descuentoPct, 2) . '%' : '-',
+                'precio_unitario' => $precioBruto,
+                'precio' => $precioBruto - $descuentoLinea,
+            ];
+        } else {
+            $diferencia = $costoCortina - $costosSeparados;
+            if ($diferencia > 0) {
+                $costoCortinaTela += $diferencia;
+            }
+
+            if ($detalle->lleva_cortina && $costoCortinaTela > 0) {
+                $nombreCortina = trim((string) ($detalle->tela?->nombre ?? $detalle->descripcion_tela));
+                $agregarLineaDetalle(
+                    $nombreCortina !== '' ? $nombreCortina : 'Cortina',
+                    1,
+                    $fmtArea($detalle->total_m2_tela ?? $detalle->area ?? ''),
+                    'Cortina',
+                    $costoCortinaTela
+                );
+            }
+
+            if ($detalle->lleva_tergal && $costoTergal > 0) {
+                $nombreTergal = trim((string) ($detalle->tergal?->nombre ?? $detalle->descripcion_tergal));
+                $agregarLineaDetalle(
+                    $nombreTergal !== '' ? $nombreTergal : 'Tergal',
+                    1,
+                    $fmtArea($detalle->total_m2_tergal ?? ''),
+                    'Tergal',
+                    $costoTergal
+                );
+            }
+
+            if ($detalle->lleva_forro && $costoForro > 0) {
+                $nombreForro = trim((string) ($detalle->forro?->nombre ?? $detalle->descripcion_forro));
+                $agregarLineaDetalle(
+                    $nombreForro !== '' ? $nombreForro : 'Forro',
+                    1,
+                    $fmtArea($detalle->total_m2_forro ?? ''),
+                    'Forro',
+                    $costoForro
+                );
+            }
+
+            if ((float) ($detalle->cortinero_cantidad ?? 0) > 0 || $detalle->cortinero_id) {
+                $agregarLineaDetalle(
+                    $detalle->cortinero?->etiquetaEntrada() ?? 'Cortinero cortina',
+                    rtrim(rtrim(number_format((float) ($detalle->cortinero_cantidad ?? 1), 2), '0'), '.'),
+                    '-',
+                    'Cortinero',
+                    $costoCortinero
+                );
+            }
+
+            if ((float) ($detalle->cortinero_tergal_cantidad ?? 0) > 0 || $detalle->cortinero_tergal_id) {
+                $agregarLineaDetalle(
+                    $detalle->cortineroTergal?->etiquetaEntrada() ?? 'Cortinero tergal',
+                    rtrim(rtrim(number_format((float) ($detalle->cortinero_tergal_cantidad ?? 1), 2), '0'), '.'),
+                    '-',
+                    'Cortinero',
+                    $costoCortineroTergal
+                );
+            }
+
+            foreach ($detalle->materiales_varios ?? [] as $filaMaterial) {
+                $cantidadMaterial = (float) ($filaMaterial['cantidad'] ?? 0);
+                $subtotalMaterial = (float) ($filaMaterial['subtotal'] ?? 0);
+                if ($cantidadMaterial <= 0 && $subtotalMaterial <= 0) {
+                    continue;
+                }
+
+                $insumoMaterial = \App\Models\Insumo::find($filaMaterial['insumo_id'] ?? 0);
+                $agregarLineaDetalle(
+                    $insumoMaterial?->etiquetaEntrada() ?? 'Otro material',
+                    rtrim(rtrim(number_format($cantidadMaterial, 2), '0'), '.') ?: 1,
+                    '-',
+                    'Otro',
+                    $subtotalMaterial
+                );
+            }
+        }
     }
 
     foreach ($cotizacion->insumos as $insumo) {
