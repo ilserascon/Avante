@@ -394,7 +394,7 @@
                 $agregarLineaDetalle(
                     $descripcionCortina,
                     1,
-                    $fmtArea($detalle->total_m2_tela ?? $detalle->area ?? ''),
+                    $fmtArea($detalle->area ?? ''),
                     'Cortina',
                     $costoCortinaTela
                 );
@@ -405,7 +405,7 @@
                 $agregarLineaDetalle(
                     $nombreTergal !== '' ? $nombreTergal : 'Tergal',
                     1,
-                    $fmtArea($detalle->total_m2_tergal ?? ''),
+                    $fmtArea($detalle->area ?? ''),
                     'Tergal',
                     $costoTergal
                 );
@@ -416,7 +416,7 @@
                 $agregarLineaDetalle(
                     $nombreForro !== '' ? $nombreForro : 'Forro',
                     1,
-                    $fmtArea($detalle->total_m2_forro ?? ''),
+                    $fmtArea($detalle->area ?? ''),
                     'Forro',
                     $costoForro
                 );
