@@ -390,8 +390,9 @@
 
             if ($detalle->lleva_cortina && $costoCortinaTela > 0) {
                 $nombreCortina = trim((string) ($detalle->tela?->nombre ?? $detalle->descripcion_tela));
+                $descripcionCortina = $nombreCortina !== '' ? 'CORTINA - ' . $nombreCortina : 'CORTINA';
                 $agregarLineaDetalle(
-                    $nombreCortina !== '' ? $nombreCortina : 'Cortina',
+                    $descripcionCortina,
                     1,
                     $fmtArea($detalle->total_m2_tela ?? $detalle->area ?? ''),
                     'Cortina',
